@@ -1,0 +1,12 @@
+
+✅ Added global config
+
+✅ Created token mint
+
+✅ Created bonding curve PDA
+
+✅ Minted all supply into the bonding curve’s token account
+
+✅ Set metadata
+
+✅ Revoked mint authority
