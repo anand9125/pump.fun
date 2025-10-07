@@ -1,17 +1,23 @@
 use anchor_lang::prelude::*;
+use anchor_spl::token::Mint;
+
+use crate::errors::PumpError;
+
 #[account]
 pub struct BondingCurve {
-     pub virtual_token_reserve: u64,
-     pub virtual_sol_reserve: u64,
-     pub real_token_reserve: u64,
-     pub real_sol_reserve: u64,
-     pub total_token_supply: u64,
-     pub is_completed:bool,
-     pub token_mint: Pubkey,
-     pub creator: Pubkey,
+    pub virtual_token_reserves: u64,
+    pub virtual_sol_reserves: u64,
+    pub real_token_reserves: u64,
+    pub real_sol_reserves: u64,
+    pub token_total_supply: u64,
+    pub is_completed: bool,
 }
 
+impl<'info> BondingCurve {
+    pub const SEED_PREFIX: &'static str = "bonding-curve";
+    pub const LEN: usize = 8 * 5 + 1;
 
+}
 
 // Virtual reserves (virtual_token_reserves, virtual_sol_reserves)
 // → Needed for the bonding curve price formula (pre-seeded liquidity that shapes early price).

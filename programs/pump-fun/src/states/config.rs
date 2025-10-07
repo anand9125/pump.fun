@@ -1,25 +1,25 @@
 use anchor_lang::prelude::*;
 
-
 #[account]
-pub struct GlobalConfig {
-    pub authority: Pubkey,
-    pub fee_reciptent: Pubkey,
+pub struct Config {
+    pub authority: Pubkey,     
+    pub fee_recipient: Pubkey, 
     pub curve_limit: u64,
-    pub initial_virtual_token_reserve: u64,  
-    pub initial_virtual_sol_reserve: u64,
-    pub initial_real_token_reserve: u64,
+
+    pub initial_virtual_token_reserves: u64,
+    pub initial_virtual_sol_reserves: u64,
+    pub initial_real_token_reserves: u64,
     pub total_token_supply: u64,
-    pub buy_fee_percent: u64,
-    pub sell_fee_percent: u64,
-    pub migration_fee_percent: u64,
+
+    pub buy_fee_percent: f64,
+    pub sell_fee_percent: f64,
+    pub migration_fee_percent: f64,
 }
 
-impl GlobalConfig {
-    pub const SEED_PREFIX: &'static str = "global_config";
+impl Config {
+    pub const SEED_PREFIX: &'static str = "global-config";
     pub const LEN: usize = 32 + 32 + 8 + 8 * 4 + 8 * 3;
 }
-
 
 
 
