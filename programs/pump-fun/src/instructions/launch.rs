@@ -42,9 +42,9 @@ pub struct Launch<'info> {
         associated_token::mint = token_mint,
         associated_token::authority = bonding_curve
     )]
-    curve_token_account: Box<Account<'info, TokenAccount>>,
+    pub curve_token_account: Box<Account<'info, TokenAccount>>,
 
-    /// CHECK: initialized by token metadata program
+  
     #[account(mut)]
     token_metadata_account: UncheckedAccount<'info>,
 
@@ -68,8 +68,7 @@ impl<'info> Launch<'info> {
         name: String,
         symbol: String,
         uri: String,
-
-        bump_config: u8,
+        bumps: &LaunchBumps,
     ) -> Result<()> {
         let bonding_curve = &mut self.bonding_curve;
         let global_config = &self.global_config;
@@ -81,9 +80,11 @@ impl<'info> Launch<'info> {
         bonding_curve.real_sol_reserves = 0;
         bonding_curve.token_total_supply = global_config.total_token_supply;
         bonding_curve.is_completed = false;
+        bonding_curve.bump = bumps.bonding_curve;
+    
 
 
-        let signer_seeds: &[&[&[u8]]] = &[&[Config::SEED_PREFIX.as_bytes(), &[bump_config]]];
+        let signer_seeds: &[&[&[u8]]] = &[&[Config::SEED_PREFIX.as_bytes(), &[bumps.bonding_curve]]];
 
         token::mint_to(
             CpiContext::new_with_signer(

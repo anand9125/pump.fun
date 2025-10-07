@@ -8,6 +8,8 @@ pub enum PumpError {
     #[msg("Fee recipient address is not match with the one in the config")]
     IncorrectFeeRecipient,
 
+
+
     #[msg("The value is not in the expected range")]
     IncorrectValue,
 
@@ -19,4 +21,10 @@ pub enum PumpError {
 
     #[msg("Curve is already completed")]
     CurveAlreadyCompleted,
+    
+    #[msg("Insufficent tokens")]
+    InsufficientTokens,
+
+    #[msg("Invalid")]
+    MathOverflow
 }

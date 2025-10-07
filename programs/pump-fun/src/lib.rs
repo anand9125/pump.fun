@@ -3,7 +3,6 @@ pub mod errors;
 pub mod consts;
 pub mod instructions;
 pub mod states;
-
  use crate::instructions::*;
 
 declare_id!("Cu3ZCXsVh7xC64gWH23vjDeytWC6ZGcMRVYZAka92QTq");
@@ -22,8 +21,15 @@ pub mod pump {
         symbol: String,
         uri: String,
     ) -> Result<()> {
-        ctx.accounts.process(name, symbol, uri, ctx.bumps.global_config)
+        ctx.accounts.process(name, symbol, uri ,&ctx.bumps)
     }
+   
 
+    pub fn buy<'info>(
+        ctx: Context<Buy>,
+        amount: u64,
+    ) -> Result<()> {
+        Ok(())
+    }
   
 }

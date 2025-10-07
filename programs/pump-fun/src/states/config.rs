@@ -5,6 +5,7 @@ pub struct Config {
     pub authority: Pubkey,     
     pub fee_recipient: Pubkey, 
     pub curve_limit: u64,
+    pub fee_basis_point: u16,
 
     pub initial_virtual_token_reserves: u64,
     pub initial_virtual_sol_reserves: u64,
@@ -14,11 +15,28 @@ pub struct Config {
     pub buy_fee_percent: f64,
     pub sell_fee_percent: f64,
     pub migration_fee_percent: f64,
+    pub payment_mint: Pubkey,
+
+    pub migration_threshold_sol: u64,
 }
 
 impl Config {
     pub const SEED_PREFIX: &'static str = "global-config";
-    pub const LEN: usize = 32 + 32 + 8 + 8 * 4 + 8 * 3;
+     pub const LEN: usize = 8  // discriminator
+        + 32  // authority
+        + 32  // fee_recipient
+        + 8   // curve_limit
+        + 2   // fee_basis_point
+        + 8   // initial_virtual_token_reserves
+        + 8   // initial_virtual_sol_reserves
+        + 8   // initial_real_token_reserves
+        + 8   // total_token_supply
+        + 8   // buy_fee_percent
+        + 8   // sell_fee_percent
+        + 8   // migration_fee_percent
+        + 32  // payment_mint
+        + 8   // migration_threshold_sol
+        + 16; // padding / future fields
 }
 
 
@@ -37,3 +55,4 @@ impl Config {
 // | `buy_fee_percent: f64`                | Platform fee % charged when someone buys tokens.                         |
 // | `sell_fee_percent: f64`               | Platform fee % charged when someone sells tokens.                        |
 // | `migration_fee_percent: f64`          | Fee % charged when migrating liquidity to Raydium pool.                  |
+// **new field**: the mint the buyer pays with like we only wanr solana

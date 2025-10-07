@@ -20,3 +20,51 @@ Why you include it	Because the Metaplex metadata CPI needs it to compute how muc
 # pubtoken_metadata_accountUncheckedAccount<'info>
   
  is the seprate PDA created by Metaplex Metadata program  stores all the token’s metadata.. mark it uncheckedAccount because Anchor doesn’t know how to validate it In Solana, a mint alone only defines the supply, decimals, and authorities. But wallets like Phantom/Backpack need to know the name, symbol, image, description, etc.That human-readable stuff is stored in a metadata account created by the Metaplex Token Metadata program
+
+
+
+#pub const SOL_MINT: Pubkey = Pubkey::new_from_array([0u8; 32]); // sentinel value for SOL
+
+
+#When processing a buy, you can verify that the user's ATA is the SOL account:
+require!(
+    ctx.accounts.buyer.key() == ctx.accounts.taker_sol_ata.owner,
+    CustomError::InvalidPaymentMint
+);
+
+
+#  When the user pays in native SOL (like pump.fun)
+
+SOL is not an SPL token — it’s just lamports in a normal system account.
+
+So the buyer does not have a “SOL ATA”.
+
+They simply have their wallet account (Pubkey), which already holds SOL.
+
+You don’t need (and can’t have) an SPL TokenAccount for native SOL.
+
+Instead, you use the System Program to transfer lamports directly:
+
+
+#  This happens because Rust’s borrow checker doesn’t allow you to:
+
+mutably borrow (&mut) an account (e.g. self.bonding_curve)
+
+and also immutably borrow it (.to_account_info()) at the same time.
+
+Anchor CPIs (like system_program::transfer or token::transfer) require AccountInfo objects, not Account<T> references — and .to_account_info() borrows immutably.
+
+1️⃣ Step: Extract AccountInfos before mutable borrow
+
+let bonding_curve_info = self.bonding_curve.to_account_info();
+let token_program_info = self.token_program.to_account_info();
+let buyer_info = self.buyer.to_account_info();
+...
+
+This creates copies of AccountInfo handles (cheap clones, no real data duplication).
+They are immutable references, and we take them before any mutable borrow happens.
+
+That way, once we later do:
+let bounding_curve = &mut self.bonding_curve;
+
+…the borrow checker is happy — because the immutable borrows happened earlier and ended before this mutable one begins.

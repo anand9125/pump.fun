@@ -1,7 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token::Mint;
 
-use crate::errors::PumpError;
 
 #[account]
 pub struct BondingCurve {
@@ -11,12 +9,37 @@ pub struct BondingCurve {
     pub real_sol_reserves: u64,
     pub token_total_supply: u64,
     pub is_completed: bool,
+    pub bump :u8,
 }
 
 impl<'info> BondingCurve {
     pub const SEED_PREFIX: &'static str = "bonding-curve";
-    pub const LEN: usize = 8 * 5 + 1;
+    pub const LEN: usize = 8   // discriminator
+            + 8   // virtual_token_reserves
+            + 8   // virtual_sol_reserves
+            + 8   // real_token_reserves
+            + 8   // real_sol_reserves
+            + 8   // token_total_supply
+            + 1   // is_completed
+            + 1   // bump
+            + 5;  // padding/future proofing
 
+    pub fn calculate_token_out(
+        &self,
+        sol_in: u64,
+    )->u64{
+      let rs = self.real_sol_reserves as u128;
+      let rt = self.real_token_reserves as u128;
+      let vs = self.virtual_sol_reserves as u128;
+      let vt = self.virtual_token_reserves as u128;
+      let ds = sol_in as u128; 
+
+     // ΔT = (R_t + V_t) * ΔS / (R_s + V_s + ΔS)
+     let numerator = (rt + vt) * ds;
+     let denominator = (rs + vs + ds);
+     let token_out =( numerator / denominator) as u64;
+      return token_out;
+    }
 }
 
 // Virtual reserves (virtual_token_reserves, virtual_sol_reserves)
