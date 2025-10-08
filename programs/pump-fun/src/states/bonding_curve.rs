@@ -40,6 +40,21 @@ impl<'info> BondingCurve {
      let token_out =( numerator / denominator) as u64;
       return token_out;
     }
+    pub fn calculate_sol_out(
+        &self,
+        token_in: u64,
+    )->u64{
+      let rs = self.real_sol_reserves as u128;
+      let rt = self.real_token_reserves as u128;
+      let vs = self.virtual_sol_reserves as u128;
+      let vt = self.virtual_token_reserves as u128;
+      let dt = token_in as u128; 
+      // ΔS = (R_s + V_s) * ΔT / (R_t + V_t + ΔT)
+      let numerator = (rs + vs) * dt;
+      let denominator = (rt + vt + dt);
+      let sol_out =( numerator / denominator) as u64;
+      return sol_out;
+    }
 }
 
 // Virtual reserves (virtual_token_reserves, virtual_sol_reserves)

@@ -26,5 +26,8 @@ pub enum PumpError {
     InsufficientTokens,
 
     #[msg("Invalid")]
-    MathOverflow
+    MathOverflow,
+
+    #[msg("Invalid amount")]
+    InvalidAmount,
 }

@@ -29,6 +29,13 @@ pub mod pump {
         ctx: Context<Buy>,
         amount: u64,
     ) -> Result<()> {
+        ctx.accounts.process(amount);
+        Ok(())
+    }
+    pub fn sell<'info>(
+        ctx: Context<Sell>,
+        amount: u64,
+    ) -> Result<()> {
         Ok(())
     }
   

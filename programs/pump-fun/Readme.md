@@ -60,6 +60,8 @@ let bonding_curve_info = self.bonding_curve.to_account_info();
 let token_program_info = self.token_program.to_account_info();
 let buyer_info = self.buyer.to_account_info();
 ...
+// ^ these are temporary, lightweight structs that hold references     //   but they don’t need `&self.bonding_curve` alive afterward
+
 
 This creates copies of AccountInfo handles (cheap clones, no real data duplication).
 They are immutable references, and we take them before any mutable borrow happens.
@@ -68,3 +70,19 @@ That way, once we later do:
 let bounding_curve = &mut self.bonding_curve;
 
 …the borrow checker is happy — because the immutable borrows happened earlier and ended before this mutable one begins.
+
+system_program::transfer(
+    CpiContext::new(
+        system_program_info.clone(),
+        system_program::Transfer {
+            from: buyer_info.clone(),
+            to: bonding_curve_info.clone(),
+        },
+    ),
+    sol_amount_after_fee,
+)?;
+
+so now when we need to use 
+You’re no longer calling .to_account_info() inside the CPI —
+you’re using the already extracted copies.
+This avoids the “mutable and immutable borrow overlap” issue.

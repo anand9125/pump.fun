@@ -1,4 +1,4 @@
-
+step 1
 ✅ Added global config
 
 ✅ Created token mint
@@ -10,3 +10,32 @@
 ✅ Set metadata
 
 ✅ Revoked mint authority
+
+
+Step 2: Implement Buy instruction
+What Buy should do:
+
+When a user sends some SOL to buy tokens:
+
+1. Calculate how many tokens they get using the bonding curve formula:
+
+Δx = tokens bought
+Δy = SOL spent
+price = derived from (virtual + real reserves)
+
+
+2. Transfer user’s SOL → bonding curve PDA
+
+3. Transfer corresponding tokens → user’s ATA
+
+4. Update:
+
+real_sol_reserves += Δy
+
+real_token_reserves -= Δx
+
+5. Deduct fee (if any) → send to fee_recipient
+
+6. Mark is_completed = true when real_sol_reserves hits curve_limit
+
+
