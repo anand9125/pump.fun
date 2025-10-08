@@ -43,6 +43,8 @@ impl Config {
 
 
 
+// Real reserves: actual on-chain balances in the curve’s accounts.
+// Virtual reserves: invisible reserves that stabilize price and smooth volatility.
 // | Field                                 | Purpose                                                                  |
 // | ------------------------------------- | ------------------------------------------------------------------------ |
 // | `authority: Pubkey`                   | Who is allowed to update this config (admin).                            |

@@ -33,12 +33,12 @@ pub struct Buy<'info> {
         seeds = [BondingCurve::SEED_PREFIX.as_bytes(), &token_mint.key().to_bytes()],
         bump
     )]
-    pub bonding_curve: Box<Account<'info, BondingCurve>>,
+    pub bounding_curve: Box<Account<'info, BondingCurve>>,
 
     #[account(
         mut,
         associated_token::mint = token_mint,
-        associated_token::authority = bonding_curve,
+        associated_token::authority = bounding_curve,
     )]
     pub curve_token_account: Box<Account<'info, TokenAccount>>,
 
@@ -55,7 +55,7 @@ pub struct Buy<'info> {
 impl  <'info>Buy<'info>{
     pub fn process(&mut self, sol_amount: u64) -> Result<()> {
 
-        let bonding_curve_info = self.bonding_curve.to_account_info(); 
+        let bonding_curve_info = self.bounding_curve.to_account_info(); 
         let token_program_info = self.token_program.to_account_info();
         let buyer_info = self.buyer.to_account_info();
         let system_program_info = self.system_program.to_account_info();
@@ -63,7 +63,7 @@ impl  <'info>Buy<'info>{
         let curve_token_account_info = self.curve_token_account.to_account_info();
         let buyer_token_ata_info = self.buyer_token_ata.to_account_info();
 
-        let bounding_curve = &mut self.bonding_curve;
+        let bounding_curve = &mut self.bounding_curve;
         let global_config = &self.global_config;
 
         require!(!bounding_curve.is_completed, PumpError::CurveAlreadyCompleted);

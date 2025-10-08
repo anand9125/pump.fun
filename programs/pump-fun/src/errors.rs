@@ -8,7 +8,8 @@ pub enum PumpError {
     #[msg("Fee recipient address is not match with the one in the config")]
     IncorrectFeeRecipient,
 
-
+    #[msg("Insufficient sol")]
+    InsufficientSol,
 
     #[msg("The value is not in the expected range")]
     IncorrectValue,
@@ -30,4 +31,7 @@ pub enum PumpError {
 
     #[msg("Invalid amount")]
     InvalidAmount,
+
+    #[msg("Slippage exceeded")]
+    SlippageExceeded,
 }

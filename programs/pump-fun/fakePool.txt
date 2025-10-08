@@ -1,0 +1,140 @@
+That’s a great and very natural question — and it means you’re thinking about the bonding curve the right way.
+Let’s go deep and make this crystal clear 👇
+
+🧩 Why pure reserves (Rt, Rs) cause a problem
+Imagine this:
+
+At the very start of your bonding curve:
+
+Real SOL reserve Rs = 0.1 SOL
+
+Real token reserve Rt = 1,000 tokens
+
+So your price (roughly) is:
+
+Price per token
+=
+𝑅
+𝑠
+𝑅
+𝑡
+=
+0.1
+1000
+=
+0.0001
+ SOL
+Price per token=
+Rt
+Rs
+	​
+
+=
+1000
+0.1
+	​
+
+=0.0001 SOL
+
+Now, suppose someone buys 0.05 SOL worth of tokens.
+
+After this small buy:
+
+SOL reserve jumps from 0.1 → 0.15
+
+Token reserve decreases from 1000 → maybe 600 (because tokens get bought out)
+
+Now your new price is:
+
+0.15
+600
+=
+0.00025
+ SOL
+600
+0.15
+	​
+
+=0.00025 SOL
+
+That’s a 2.5× price increase after a tiny 0.05 SOL buy.
+👉 Price becomes unstable and volatile when reserves are small.
+
+💡 Virtual reserves smooth this curve
+
+To fix that, Pump.fun introduces virtual reserves, Vs and Vt.
+
+They make it look like there’s more liquidity, even if there isn’t.
+For example:
+
+Rs = 0.1     (real)
+Vs = 1.0     (virtual)
+Rt = 1000
+Vt = 10_000
+
+
+Now the “effective” reserves used for price calculation are:
+
+sol_effective = Rs + Vs = 1.1
+token_effective = Rt + Vt = 11_000
+
+
+The price is now:
+
+1.1
+11
+0
+00
+=
+0.0001
+11
+0
+	​
+
+00
+1.1
+	​
+
+=0.0001
+
+— same starting price as before.
+
+But when a user adds 0.05 SOL:
+
+sol_effective = 1.1 + 0.05 = 1.15
+token_effective = ? (solve for constant product)
+
+
+The change in token_out will be much smaller, because that 0.05 SOL is now small relative to the total effective liquidity.
+
+👉 The price only moves maybe 5% instead of 150%.
+
+🧠 The intuition
+
+You can think of virtual reserves as:
+
+“Fake liquidity that makes the bonding curve feel like a bigger pool.”
+
+It doesn’t actually exist on-chain.
+
+It’s just a number used in the math to make the price curve smoother and more natural.
+
+As trading continues and real liquidity grows, the virtual part matters less.
+
+⚙️ Why Pump.fun must do this
+
+Pump.fun tokens launch with 0 liquidity on-chain.
+Without virtual reserves:
+
+The first buyer would instantly spike the price ×100.
+
+You couldn’t get a nice, continuous curve from 0 → pool → Raydium listing.
+
+Virtual reserves fix this by making the price move gradually from low → high in a predictable way.
+
+✅ TL;DR
+Term	Meaning
+Rt, Rs	Real reserves — small at start, cause big volatility
+Vt, Vs	Virtual reserves — imaginary values to stabilize curve
+Used in	Price and output calculations only
+Goal	Make the curve smoother and predictable from launch

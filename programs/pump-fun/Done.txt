@@ -39,3 +39,29 @@ real_token_reserves -= Δx
 6. Mark is_completed = true when real_sol_reserves hits curve_limit
 
 
+step-3
+ Implement Sell instruction
+What Sell should do:
+
+When a user sends some tokens to sell:
+
+1. Calculate how many SOL they get using the bonding curve formula:
+
+Δx = tokens sold
+Δy = SOL received
+price = derived from (virtual + real reserves)
+
+2. Transfer user’s ATA → bonding curve PDA
+3. Transfer corresponding SOL → user’s wallet
+4. Update:
+
+real_sol_reserves += Δy
+real_token_reserves -= Δx
+5. Deduct fee (if any) → send to fee_recipient
+6. Mark is_completed = true when real_sol_reserves hits curve_limit
+
+
+step-4 
+
+
+

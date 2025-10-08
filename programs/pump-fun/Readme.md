@@ -86,3 +86,17 @@ so now when we need to use
 You’re no longer calling .to_account_info() inside the CPI —
 you’re using the already extracted copies.
 This avoids the “mutable and immutable borrow overlap” issue.
+
+
+
+# important safety notes (read before coding)
+
+Always use u128 arithmetic and checked_* to avoid overflow.
+
+Always verify the curve_token_account.amount before transferring tokens.
+
+Ensure the PDA bump used in invoke_signed matches the PDA creation.
+
+Test everything on localnet and devnet with tiny amounts before mainnet.
+
+Add min_out arguments to swap calls in your front-end and verify slippage server-side via events.
