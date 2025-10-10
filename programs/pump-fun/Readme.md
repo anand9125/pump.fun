@@ -1,3 +1,4 @@
+
 #About the Rent sysvar
 When you create an account, you usually make it rent-exempt, meaning:
 
@@ -100,3 +101,25 @@ Ensure the PDA bump used in invoke_signed matches the PDA creation.
 Test everything on localnet and devnet with tiny amounts before mainnet.
 
 Add min_out arguments to swap calls in your front-end and verify slippage server-side via events.
+
+
+# the core problem 
+
+These are SPL accounts, not custom Anchor accounts. The #[derive(Accounts)] macro tries to generate DISCRIMINATOR, create_type, etc., for them—and fails, because TokenAccount and Mint don’t implement those traits.
+
+Anchor’s #[derive(Accounts)] macro expects all Account<'info, T> types to be “Anchor accounts”, i.e., they have a discriminator and metadata that Anchor controls.
+
+TokenAccount and Mint are SPL accounts, not Anchor accounts.
+
+They do not have DISCRIMINATOR, create_type, or insert_types.
+
+That’s why you get errors like:no associated item named DISCRIMINATOR found for struct `anchor_spl::token::TokenAccount`
+
+
+You cannot box them like normal Anchor accounts. Instead: 
+
+For SPL accounts, use Account<'info, TokenAccount> (or Account<'info, Mint> if you just want read/write access).
+
+Do not Box them. Just declare directly.
+
+If you need to create them, use:

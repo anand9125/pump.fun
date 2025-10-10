@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+    "Cargo.toml": "toml",
+    "*.toml": "toml"
+    }
+
+}

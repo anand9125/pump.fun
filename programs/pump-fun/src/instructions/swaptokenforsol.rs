@@ -1,4 +1,3 @@
-use anchor_lang::accounts::signer;
 pub use anchor_lang::{prelude::*,system_program};
 use anchor_spl::{
     associated_token::AssociatedToken,
@@ -62,7 +61,7 @@ impl<'info> SwapTokenForSol<'info> {
                 token_program,
                 token::Transfer{
                     from: self.buyer_token_ata.to_account_info(),
-                    to: bounding_curve_info.clone(),
+                    to: self.curve_token_account.to_account_info(),
                     authority: self.buyer.to_account_info(),
                 }
             ),token_in
@@ -98,24 +97,33 @@ impl<'info> SwapTokenForSol<'info> {
         require!(sol_out <= curve.real_sol_reserves, PumpError::InsufficientSol);
 
         //tranfer sol to buyer and fee to fee_recipient
+       let signer_seeds: &[&[&[u8]]] = &[&[
+            BondingCurve::SEED_PREFIX.as_bytes(),
+            &self.token_mint.key().to_bytes(),
+            &[curve.bump],
+        ]];
+
         system_program::transfer(
-            CpiContext::new(
+            CpiContext::new_with_signer(
                 system_program.to_account_info(),
                 system_program::Transfer {
                     from: bounding_curve_info.clone(),
                     to: self.buyer.to_account_info(),
                 },
+                signer_seeds,
             ),
             sol_out_after_fee,
         )?;
+
         if fee > 0 {
             system_program::transfer(
-                CpiContext::new(
+                CpiContext::new_with_signer(
                     system_program.to_account_info(),
                     system_program::Transfer {
                         from: bounding_curve_info.clone(),
                         to: self.fee_recipient.to_account_info(),
                     },
+                    signer_seeds
                 ),
                 fee,
             )?;
@@ -129,29 +137,10 @@ impl<'info> SwapTokenForSol<'info> {
             .real_sol_reserves
             .checked_sub(sol_out)
             .ok_or(PumpError::MathOverflow)?;
-        emit!(TradeEvent {
-            user: self.buyer.key(),
-            mint: self.token_mint.key(),
-            sol_amount: sol_out_after_fee,
-            token_amount:token_in,
-            is_buy: true,
-            virtual_sol_reserves: curve.virtual_sol_reserves,
-            virtual_token_reserves: curve.virtual_token_reserves,
-            real_sol_reserves: curve.real_sol_reserves,
-        });
+       
         Ok(())
 
     }
 }
-#[event]
-pub struct TradeEvent {
-    pub user: Pubkey,
-    pub mint: Pubkey,
-    pub sol_amount: u64,
-    pub token_amount: u64,
-    pub is_buy: bool,
-    pub virtual_sol_reserves: u64,
-    pub virtual_token_reserves: u64,
-    pub real_sol_reserves: u64,
-}
+
         

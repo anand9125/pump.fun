@@ -36,7 +36,7 @@ impl<'info> BondingCurve {
 
      // ΔT = (R_t + V_t) * ΔS / (R_s + V_s + ΔS)
      let numerator = (rt + vt) * ds;
-     let denominator = (rs + vs + ds);
+     let denominator = rs + vs + ds;
      let token_out =( numerator / denominator) as u64;
       return token_out;
     }
@@ -51,7 +51,7 @@ impl<'info> BondingCurve {
       let dt = token_in as u128; 
       // ΔS = (R_s + V_s) * ΔT / (R_t + V_t + ΔT)
       let numerator = (rs + vs) * dt;
-      let denominator = (rt + vt + dt);
+      let denominator = rt + vt + dt;
       let sol_out =( numerator / denominator) as u64;
       return sol_out;
     }

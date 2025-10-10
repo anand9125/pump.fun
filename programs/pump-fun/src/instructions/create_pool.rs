@@ -4,7 +4,7 @@ use anchor_spl::{
     token::{ Mint, TokenAccount},
 };
 
-use crate::{errors::PumpError, states::{BondingCurve, Config}};
+use crate::{errors::PumpError, states::{BondingCurve}};
 //Appporch =>Reuse your bonding_curve PDA as the AMM pool account.
 #[derive(Accounts)]
 pub struct CreatePool<'info>{
@@ -22,7 +22,6 @@ pub struct CreatePool<'info>{
         associated_token::authority = bonding_curve,
     )]
     pub curve_token_account: Box<Account<'info, TokenAccount>>,
-    pub system_program: Program<'info, System>,
 }
 
 impl <'info>CreatePool<'info>{

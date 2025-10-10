@@ -1,3 +1,4 @@
+
 pub use anchor_lang::{prelude::*,system_program};
 use anchor_spl::{
     associated_token::AssociatedToken,
@@ -128,35 +129,15 @@ impl<'info> SwapSolForToken<'info> {
         //update reserves(only real reserves)
         curve.real_token_reserves = curve
             .real_token_reserves
-            .checked_add(token_out)
+            .checked_sub(token_out)
             .ok_or(PumpError::MathOverflow)?;
         curve.real_sol_reserves = curve
             .real_sol_reserves
-            .checked_sub(amount_after_fee)
+            .checked_add(amount_after_fee)
             .ok_or(PumpError::MathOverflow)?;
-        emit!(TradeEvent {
-            user: self.buyer.key(),
-            mint: self.token_mint.key(),
-            sol_amount: amount_after_fee,
-            token_amount: token_out,
-            is_buy: true,
-            virtual_sol_reserves: curve.virtual_sol_reserves,
-            virtual_token_reserves: curve.virtual_token_reserves,
-            real_sol_reserves: curve.real_sol_reserves,
-        });
+      
 
         Ok(()) 
     }
 
-}
-#[event]
-pub struct TradeEvent {
-    pub user: Pubkey,
-    pub mint: Pubkey,
-    pub sol_amount: u64,
-    pub token_amount: u64,
-    pub is_buy: bool,
-    pub virtual_sol_reserves: u64,
-    pub virtual_token_reserves: u64,
-    pub real_sol_reserves: u64,
 }

@@ -89,7 +89,7 @@ impl <'info> Sell<'info> {
             ),
             token_amount,
         )?;
-        let singer_seeds: &[&[&[u8]]] = &[&[
+        let signer_seeds: &[&[&[u8]]] = &[&[
             BondingCurve::SEED_PREFIX.as_bytes(),
             &self.token_mint.key().to_bytes(),
             &[bonding_curve.bump],
@@ -101,7 +101,7 @@ impl <'info> Sell<'info> {
                     from:bonding_curve_info.clone(),
                     to:seller_info.clone(),
                 },
-                singer_seeds,
+                signer_seeds,
             )
             , sol_out_after_fee
         )?;
@@ -113,7 +113,7 @@ impl <'info> Sell<'info> {
                         from: bonding_curve_info.clone(),
                         to: fee_recipient_info.clone(),
                     },
-                    singer_seeds,
+                    signer_seeds,
                 ),
                 fee_amount,
             ) ?;
@@ -134,32 +134,9 @@ impl <'info> Sell<'info> {
             .virtual_token_reserves
             .checked_add(token_amount)
             .ok_or(PumpError::MathOverflow)?;
-        emit!(TradeEvent {
-            user: self.seller.key(),
-            mint: self.token_mint.key(),
-            sol_amount: sol_out_after_fee,
-            token_amount,
-            is_buy: false,
-            virtual_sol_reserves: bonding_curve.virtual_sol_reserves,
-            virtual_token_reserves: bonding_curve.virtual_token_reserves,
-            real_sol_reserves: bonding_curve.real_sol_reserves,
-        });
+       
         Ok(())
 
     }
         
 }
-
-#[event]
-pub struct TradeEvent {
-    pub user: Pubkey,
-    pub mint: Pubkey,
-    pub sol_amount: u64,
-    pub token_amount: u64,
-    pub is_buy: bool,
-    pub virtual_sol_reserves: u64,
-    pub virtual_token_reserves: u64,
-    pub real_sol_reserves: u64,
-}
-
-    
